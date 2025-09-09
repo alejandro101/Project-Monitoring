@@ -1,0 +1,450 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+  <meta charset="UTF-8">  
+  <title>Project Progress Monitor</title>  
+  <style>  
+    html, body {  
+      height: 100%;  
+      margin: 0;  
+      padding: 0;  
+    }  
+    body {  
+      font-family: 'Courier New', monospace;  
+      font-weight: bold;  
+      background-image: url('monkey-d-luffy-one-piece.jpg');  
+      background-attachment: fixed;  
+      background-size: cover;  
+      background-repeat: no-repeat;  
+      background-position: center;  
+      display: flex;  
+      justify-content: flex-end;  
+      align-items: center;  
+    }  
+    .overlay-content {  
+      display: flex;  
+      flex-direction: column;  
+      align-items: center;  
+      justify-content: center;  
+      margin: auto;  
+      height: 100vh;  
+      width: 100%;  
+      max-width: 1000px;  
+      padding: 20px;  
+      box-sizing: border-box;  
+      margin-left: 100px;
+    }  
+    h1 {  
+      color: #fff;  
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.7);  
+    }  
+    .progress-table {  
+      width: 100%;  
+      border-collapse: collapse;  
+      background: rgba(255,255,255,0.6);  
+      color: #111;  
+      backdrop-filter: blur(2px);  
+      border: 2px solid #ffce3a;  
+    }  
+    .progress-table th {  
+      padding: 0px;  
+      text-align: center;  
+      border: 1px solid #ccc;  
+      vertical-align: top;  
+      position: sticky;  
+      top: 0;  
+      background: rgba(255,206,58,0.95);  
+      z-index: 2;  
+    }  
+    .progress-table td {  
+      padding: 8px;  
+      text-align: center;  
+      border: 1px solid #ccc;  
+    }  
+    .table-container {  
+      width: 100%;  
+      overflow-y: auto;  
+      border-radius: 8px;  
+      margin-top: 1px;  
+    }  
+    .progress-table th.dtno-col,  
+    .progress-table td.dtno-col {  
+      width: 230px;  
+      max-width: 230px;  
+      min-width: 230px;  
+      white-space: nowrap;  
+      overflow: hidden;  
+    }  
+    .progress-table th.pic-name,  
+    .progress-table td.pic-name {  
+      width: 90px;  
+      max-width: 90px;  
+      min-width: 90px;  
+      white-space: nowrap;  
+      overflow: hidden;  
+    }  
+    .progress-table th.prj-status,  
+    .progress-table td.prj-status {  
+      width: 90px;  
+      max-width: 90px;  
+      min-width: 90px;  
+      white-space: nowrap;  
+      overflow: hidden;  
+    }  
+    .th-cell {  
+      display: flex;  
+      flex-direction: column;  
+      align-items: stretch;  
+      padding: 8px;  
+      gap: 6px;  
+      height: 100%;  
+    }  
+    .th-cell span {  
+      font-size: 1.2em;  
+      font-family: 'Courier New', monospace;  
+      font-weight: bold;  
+      color: #222;  
+      text-align: center;  
+      margin-bottom: 0;  
+    }  
+    .th-cell input,  
+    .th-cell select {  
+      width: 100%;  
+      font-family: inherit;  
+      font-weight: bold;  
+      padding: 6px 8px;  
+      border-radius: 6px;  
+      border: 1px solid #ffce3a;  
+      background: #fffbe8;  
+      color: #222;  
+      box-sizing: border-box;  
+      text-align: center;  
+    }  
+    #excel-file {  
+      margin-bottom: 16px;  
+      font-family: inherit;  
+      font-weight: bold;  
+      padding: 8px 10px;  
+      border-radius: 8px;  
+      border: 1px solid #ffce3a;  
+      background: #fffbe8;  
+      color: #222;  
+    }  
+    @media (max-width: 600px) {  
+      .overlay-content {  
+        padding: 10px;  
+      }  
+      .progress-table th, .progress-table td {  
+        padding: 4px;  
+        font-size: 12px;  
+      }  
+      .th-cell input,  
+      .th-cell select {  
+        font-size: 12px;  
+        padding: 2px 4px;  
+      }  
+    }  
+  </style>  
+</head>  
+<body>  
+  <div class="overlay-content">  
+    <h1>Project Management Data</h1>  
+    <div id="loading-indicator" style="display:none; font-size:1.3em; color:#fff; background:rgba(0,0,0,0.6); padding:12px 30px; border-radius:12px; margin-bottom:18px; text-align:center;">  
+      Loading data<span id="loading-dots"></span>  
+    </div>   
+    <input type="file" id="excel-file" accept=".xlsx,.xls" aria-label="Upload Excel File" />  
+    <div class="table-container">  
+      <table class="progress-table" aria-label="Progress Table">  
+        <thead>  
+          <tr>  
+            <th class="dtno-col">  
+              <div class="th-cell">  
+                <span>Project Name</span>  
+                <input type="text" id="filter-dtno" placeholder="DT Number">  
+              </div>  
+            </th>  
+            <th class="pic-name">  
+              <div class="th-cell">  
+                <span>TST</span>  
+                <select id="filter-tst">  
+                  <option value="">PIC</option>  
+                </select>  
+              </div>  
+            </th>  
+            <th class="pic-name">  
+              <div class="th-cell">  
+                <span>CROSS</span>  
+                <select id="filter-cross">  
+                  <option value="">PIC</option>  
+                </select>  
+              </div>  
+            </th>  
+            <th class="prj-status">  
+              <div class="th-cell">  
+                <span>DTPH</span>  
+                <input type="text" id="filter-dtph" placeholder="DTPH Deadline">  
+              </div>  
+            </th>  
+            <th class="prj-status">  
+              <div class="th-cell">  
+                <span>Status</span>  
+                <select id="filter-status">  
+                  <option value="">Prj Status</option>  
+                </select>  
+              </div>  
+            </th>  
+          </tr>  
+        </thead>  
+        <tbody id="progress-body">  
+          <!-- Data will appear here -->  
+        </tbody>  
+      </table>  
+    </div>  
+  </div>  
+  <!-- SheetJS library -->  
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>  
+  <script>  
+    let allEntries = [];  
+    let loadingDotsInterval = null;  
+
+    function excelDateToString(serial) {  
+        if (!serial || isNaN(serial)) return "";  
+        // Excel's day 0 is 1899-12-30  
+        const utc_days = Math.floor(serial - 25569); // 25569 = days between 1899-12-30 and 1970-01-01  
+        const utc_value = utc_days * 86400;  
+        const dateInfo = new Date(utc_value * 1000);  
+        // Format as YYYY-MM-DD  
+        return dateInfo.getFullYear() + "-" +  
+            String(dateInfo.getMonth() + 1).padStart(2, '0') + "-" +  
+            String(dateInfo.getDate()).padStart(2, '0');  
+    } 
+
+    function getDateString(val) {  
+        if (!val) return "";  
+        if (typeof val === "number") return excelDateToString(val);  
+        if (typeof val === "string") {  
+            // Try to match YYYY/M/D or YYYY/MM/DD  
+            let m = val.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);  
+            if (m) {  
+            // Pad month/day to 2 digits  
+            let y = m[1], mo = m[2].padStart(2,'0'), d = m[3].padStart(2,'0');  
+            return `${y}-${mo}-${d}`;  
+            }  
+            // Already in YYYY-MM-DD  
+            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;  
+        }  
+        return ""; 
+    }  
+
+    function updateDropdowns(filteredSets) {  
+      // TST  
+      const tstSel = document.getElementById('filter-tst');  
+      let tstSet = new Set();  
+      filteredSets.tst.forEach(entry => tstSet.add(entry.TST));  
+      const prevTST = tstSel.value;  
+      tstSel.innerHTML = '<option value="">All</option>';  
+      for (const tst of Array.from(tstSet).sort()) {  
+        if (tst) tstSel.innerHTML += `<option value="${tst}">${tst}</option>`;
+      }  
+      if (prevTST && tstSel.querySelector(`option[value="${prevTST}"]`)) tstSel.value = prevTST;  
+      else tstSel.value = "";  
+      
+      // CROSS  
+      const crossSel = document.getElementById('filter-cross');  
+      let crossSet = new Set();  
+      filteredSets.cross.forEach(entry => crossSet.add(entry.CROSS));  
+      const prevCROSS = crossSel.value;  
+      crossSel.innerHTML = '<option value="">All</option>';  
+      for (const cross of Array.from(crossSet).sort()) {  
+        if (cross) crossSel.innerHTML += `<option value="${cross}">${cross}</option>`;
+      }  
+      if (prevCROSS && crossSel.querySelector(`option[value="${prevCROSS}"]`)) crossSel.value = prevCROSS;  
+      else crossSel.value = "";  
+      
+      // STATUS  
+      const statusSel = document.getElementById('filter-status');  
+      let statusSet = new Set();  
+      filteredSets.status.forEach(entry => statusSet.add(entry.Status));  
+      const prevStatus = statusSel.value;  
+      statusSel.innerHTML = '<option value="">All</option>';  
+      if (statusSet.has("") || statusSet.has(null) || statusSet.has(undefined)) {  
+        statusSel.innerHTML += `<option value="__empty__">(empty)</option>`;  
+      }  
+      for (const status of Array.from(statusSet).sort()) {  
+        if (status) statusSel.innerHTML += `<option value="${status}">${status}</option>`;  
+      }  
+      if (prevStatus && statusSel.querySelector(`option[value="${prevStatus}"]`)) statusSel.value = prevStatus;  
+      else statusSel.value = "";  
+    }  
+  
+    function getFilteredEntries() {  
+      const dtnoFilter = document.getElementById('filter-dtno').value.trim().toLowerCase();  
+      const tstFilter = document.getElementById('filter-tst').value;  
+      const crossFilter = document.getElementById('filter-cross').value;  
+      const dtphFilter = document.getElementById('filter-dtph').value.trim().toLowerCase();  
+      const statusFilter = document.getElementById('filter-status').value;  
+  
+      return allEntries.filter(entry => {  
+        let statusMatch; 
+        const dtnoMatch = dtnoFilter === "" || entry.dtNo.toLowerCase().includes(dtnoFilter);  
+        const tstMatch = tstFilter === "" || entry.TST === tstFilter;  
+        const crossMatch = crossFilter === "" || entry.CROSS === crossFilter;  
+        const dtphMatch = dtphFilter === "" || (entry.DTPH && entry.DTPH.toLowerCase().includes(dtphFilter));  
+        if (statusFilter === "") {  
+          statusMatch = true; // "All"  
+        } else if (statusFilter === "__empty__") {  
+          statusMatch = !entry.Status; // blank/null/undefined  
+        } else {  
+          statusMatch = entry.Status === statusFilter;  
+        }   
+        return dtnoMatch && tstMatch && crossMatch && dtphMatch && statusMatch;  
+      });  
+    }  
+    function getFilteredEntriesForDropdown(excludeFilter) {  
+      const dtnoFilter = document.getElementById('filter-dtno').value.trim().toLowerCase();  
+      const tstFilter = document.getElementById('filter-tst').value;  
+      const crossFilter = document.getElementById('filter-cross').value;  
+      const dtphFilter = document.getElementById('filter-dtph').value.trim().toLowerCase();  
+      const statusFilter = document.getElementById('filter-status').value;  
+      
+      return allEntries.filter(entry => {  
+        let dtnoMatch = dtnoFilter === "" || entry.dtNo.toLowerCase().includes(dtnoFilter);  
+        let tstMatch = tstFilter === "" || entry.TST === tstFilter;  
+        let crossMatch = crossFilter === "" || entry.CROSS === crossFilter;  
+        let dtphMatch = dtphFilter === "" || (entry.DTPH && entry.DTPH.toLowerCase().includes(dtphFilter));  
+        let statusMatch;  
+        if (statusFilter === "") statusMatch = true;  
+        else if (statusFilter === "__empty__") statusMatch = !entry.Status;  
+        else statusMatch = entry.Status === statusFilter;  
+      
+        if (excludeFilter === 'dtno') dtnoMatch = true;  
+        if (excludeFilter === 'tst') tstMatch = true;  
+        if (excludeFilter === 'cross') crossMatch = true;  
+        if (excludeFilter === 'dtph') dtphMatch = true;  
+        if (excludeFilter === 'status') statusMatch = true;  
+      
+        return dtnoMatch && tstMatch && crossMatch && dtphMatch && statusMatch;  
+      });  
+    }  
+    function filterTable() {  
+      const filteredEntries = getFilteredEntries();  
+      updateDropdowns({  
+        dtno: getFilteredEntriesForDropdown('dtno'),  
+        tst: getFilteredEntriesForDropdown('tst'),  
+        cross: getFilteredEntriesForDropdown('cross'),  
+        dtph: getFilteredEntriesForDropdown('dtph'),  
+        status: getFilteredEntriesForDropdown('status'),  
+      });   
+      const tbody = document.getElementById('progress-body');  
+      tbody.innerHTML = '';  
+      filteredEntries.forEach(entry => {  
+        const tr = document.createElement('tr');  
+        tr.innerHTML = `  
+          <td class="dtno-col">${entry.dtNo}</td>  
+          <td class="pic-name">${entry.TST}</td>  
+          <td class="pic-name">${entry.CROSS}</td>  
+          <td>${entry.DTPH || ""}</td>  
+          <td>${entry.Status || ""}</td>  
+        `;  
+        tbody.appendChild(tr);  
+      });  
+    }  
+  
+    document.getElementById('filter-dtno').addEventListener('input', filterTable);  
+    document.getElementById('filter-tst').addEventListener('change', filterTable);  
+    document.getElementById('filter-cross').addEventListener('change', filterTable);  
+    document.getElementById('filter-dtph').addEventListener('input', filterTable);  
+    document.getElementById('filter-status').addEventListener('change', filterTable);  
+  
+    document.getElementById('excel-file').addEventListener('change', function(e) {  
+    const file = e.target.files[0];  
+    if (!file) return;  
+    
+    document.getElementById('loading-indicator').style.display = 'block';  
+        let dots = 0;  
+        loadingDotsInterval = setInterval(() => {  
+            dots = (dots + 1) % 4;  
+            document.getElementById('loading-dots').textContent = '.'.repeat(dots);  
+        }, 500);  
+        
+        const reader = new FileReader();  
+        reader.onload = function(event) {  
+            try {  
+            const data = new Uint8Array(event.target.result);  
+            const workbook = XLSX.read(data, { type: 'array' });  
+            const sheetNames = ["駆動&モデル", "ENG&コンバート"];  
+            // REMOVE let allEntries = [];  
+            allEntries = []; // <-- just reset the global one  
+            console.log("Workbook loaded. Sheets:", workbook.SheetNames);  
+        
+            for (const sheetName of sheetNames) {  
+            const worksheet = workbook.Sheets[sheetName];  
+            if (!worksheet) {  
+                alert(`Sheet "${sheetName}" not found in the uploaded file.`);  
+                continue;  
+            }  
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });  
+            console.log(`Rows in ${sheetName}:`, rows.length);  
+            
+            for (let i = 5; i < rows.length; i++) {  
+              const row = rows[i];  
+              if (!row) continue;  
+              const dtNo = row[3];  
+              
+              let tst, cross, dtphFallback, prjstatus;  
+              if (sheetName === "駆動&モデル") {  
+                tst   = row[36]; // AK  
+                cross = row[38]; // AM  
+                dtphFallback  = row[34]; // AI (fallback)  
+                prjstatus = row[57];
+              } else if (sheetName === "ENG&コンバート") {  
+                tst   = row[32]; // AG  
+                cross = row[34]; // AI  
+                dtphFallback  = row[30]; // AE (fallback)  
+                prjstatus = row[53];
+              }  
+              
+              if (!dtNo || typeof dtNo !== "string" || dtNo.includes("_CANCEL") || !dtNo.startsWith("DT")) continue;  
+              
+              // Use BM if present, otherwise fallback  
+              let dtphBM = row[64];  
+              let dtphValue = dtphBM ? dtphBM : dtphFallback;  
+              
+              console.log(`dtNo=${dtNo}, dtphBM=${dtphBM}, fallback=${dtphFallback}, finalDTPH=${getDateString(dtphValue)}`);  
+              
+              allEntries.push({  
+                dtNo,  
+                TST: tst || "",  
+                CROSS: cross || "",  
+                DTPH: getDateString(dtphValue),  
+                Status: prjstatus || ""  
+              });  
+            }   
+        }   
+        
+            window.allEntries = allEntries;  
+            console.log("Extracted entries:", allEntries.length, allEntries);  
+            allEntries.sort((a, b) => {  
+                // If a.DTPH is blank and b.DTPH is not, a comes first  
+                if (!a.DTPH && b.DTPH) return -1;  
+                // If b.DTPH is blank and a.DTPH is not, b comes first  
+                if (a.DTPH && !b.DTPH) return 1;  
+                // If both are blank, keep order  
+                if (!a.DTPH && !b.DTPH) return 0;  
+                // Both not blank, compare as dates (YYYY-MM-DD format sorts correctly as string)  
+                return a.DTPH.localeCompare(b.DTPH);  
+            }); 
+            filterTable();  
+            } catch (err) {  
+            alert('Error parsing file: ' + err.message);  
+                console.error(err);  
+            }  
+            clearInterval(loadingDotsInterval);  
+            document.getElementById('loading-indicator').style.display = 'none';  
+            document.getElementById('loading-dots').textContent = '';  
+        };   
+        reader.readAsArrayBuffer(file);  
+    });  
+  </script>  
+</body>  
+</html>  
